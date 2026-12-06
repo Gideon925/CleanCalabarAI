@@ -70,6 +70,10 @@ class Report(db.Model):
     ai_category = db.Column(db.String(100))
     ai_summary = db.Column(db.Text)
     ai_severity = db.Column(db.String(30))
+    ai_recommended_priority = db.Column(db.String(20))
+    ai_risk_reason = db.Column(db.Text)
+    ai_recommendation = db.Column(db.Text)
+    ai_confidence = db.Column(db.String(20))
     latitude = db.Column(db.Float)
     longitude = db.Column(db.Float)
 
@@ -454,17 +458,30 @@ def new_report():
                 ai_category = None
                 ai_summary = None
                 ai_severity = None
+                ai_recommended_priority = None
+                ai_risk_reason = None
+                ai_recommendation = None
+                ai_confidence = None
 
                 try:
                     from services.ai_service import analyze_environmental_image
 
-                    ai_result = analyze_environmental_image(image_path)
+                    ai_result = analyze_environmental_image(
+                        image_path,
+                        category=category,
+                        description=description,
+                        location=location
+                    )
 
                     if ai_result.get("success"):
                         findings = ai_result["analysis"]
                         ai_category = findings.get("category")
                         ai_severity = findings.get("severity")
                         ai_summary = findings.get("summary", "")
+                        ai_recommended_priority = findings.get("recommended_priority")
+                        ai_risk_reason = findings.get("risk_reason", "")
+                        ai_recommendation = findings.get("recommendation", "")
+                        ai_confidence = findings.get("confidence")
 
                 except Exception as ai_error:
                     app.logger.warning(
@@ -482,7 +499,11 @@ def new_report():
                     longitude=longitude,
                     ai_category=ai_category,
                     ai_summary=ai_summary,
-                    ai_severity=ai_severity
+                    ai_severity=ai_severity,
+                    ai_recommended_priority=ai_recommended_priority,
+                    ai_risk_reason=ai_risk_reason,
+                    ai_recommendation=ai_recommendation,
+                    ai_confidence=ai_confidence
                 )
 
                 db.session.add(report)
@@ -845,53 +866,137 @@ def care_message():
         content=content
     ))
 
-    reply = ""
+    reply = None
     complaint_context = None
 
+    # Recognise complaint references independently of the AI model.
     reference_match = re.search(
-        r"\\bCCA-[A-F0-9]{8}\\b", content.upper()
+        r"\bCCA[\s-]?([A-Z0-9]{4,16})\b",
+        content,
+        re.IGNORECASE
     )
 
-    if reference_match:
-        reference = reference_match.group(0)
-        report = Report.query.filter_by(reference=reference).first()
+    # Also recognise a numeric reference when the resident describes it
+    # as a complaint/report reference or asks to track/check its status.
+    if not reference_match and re.search(
+        r"\b(reference|complaint|report|tracking|track|status)\b",
+        content,
+        re.IGNORECASE
+    ):
+        reference_match = re.search(r"\b([0-9]{6,12})\b", content)
 
-        if not report or report.user_id != current_user.id:
+    if reference_match:
+        if reference_match.lastindex:
+            reference = "CCA-" + reference_match.group(1).upper()
+        else:
+            reference = reference_match.group(0).upper()
+
+        report = Report.query.filter(
+            db.func.upper(Report.reference) == reference
+        ).first()
+
+        if not report:
             reply = (
-                "I couldn't verify a complaint with that reference in your "
-                "account. Please check the number on your complaint details "
-                "page and try again."
+                f"I checked the complaint records, but I could not find "
+                f"a complaint with reference {reference}. This reference "
+                "does not currently match a complaint in our database. "
+                "Please check the number on your complaint receipt and "
+                "send it again."
             )
+
+        elif report.user_id != current_user.id and not current_user.is_admin:
+            reply = (
+                "I found that this reference cannot be accessed from your "
+                "account. For privacy, I can only provide complaint details "
+                "to the resident who submitted the report. Please sign in "
+                "to the account used to submit it."
+            )
+
         else:
             latest_update = ReportUpdate.query.filter_by(
                 report_id=report.id
             ).order_by(ReportUpdate.created_at.desc()).first()
 
+            latest_followup = ComplaintFollowUp.query.filter_by(
+                report_id=report.id,
+                user_id=report.user_id
+            ).order_by(ComplaintFollowUp.created_at.desc()).first()
+
+            category = CATEGORIES.get(report.category, report.category)
             department = report.assigned_department or "Not yet assigned"
             officer = report.assigned_officer or "Not yet assigned"
 
-            if latest_update:
-                progress = (
-                    f"Latest recorded update: {latest_update.action}. "
-                    f"{latest_update.notes or ''} "
-                    f"Recorded on {latest_update.created_at.strftime('%d %b %Y at %H:%M')}."
-                )
-            else:
-                progress = "No additional progress updates have been recorded."
-
-            complaint_context = (
-                f"Verified complaint reference: {report.reference}. "
-                f"Category: {report.category}. "
-                f"Location: {report.location}. "
-                f"Current database status: {report.status}. "
-                f"Assigned department: {department}. "
-                f"Assigned officer: {officer}. "
-                f"{progress}"
+            reply = (
+                f"I found your complaint, {report.reference}.\n\n"
+                f"Issue: {category}\n"
+                f"Location: {report.location}\n"
+                f"Current status: {report.status}\n"
+                f"Priority: {report.priority}\n"
+                f"Assigned department: {department}\n"
+                f"Assigned officer: {officer}\n"
             )
 
+            if report.status == "Resolved":
+                if report.verified_at:
+                    reply += (
+                        "\nGood news: the complaint is marked as resolved "
+                        "and its resolution has been verified by an "
+                        "administrator."
+                    )
+                else:
+                    reply += (
+                        "\nThe complaint is marked as resolved in the "
+                        "records, but I cannot confirm that its resolution "
+                        "has been independently verified."
+                    )
+
+                if report.resolution_notes:
+                    reply += f"\nRecorded resolution: {report.resolution_notes}"
+
+                if report.resolved_at:
+                    reply += (
+                        "\nResolution recorded on: "
+                        f"{report.resolved_at.strftime('%d %b %Y')}."
+                    )
+
+            elif report.status == "Awaiting verification":
+                reply += (
+                    "\nWork has been reported on this complaint. It is "
+                    "currently awaiting verification, so I cannot yet "
+                    "confirm that the issue is fully resolved."
+                )
+                if report.resolution_notes:
+                    reply += f"\nRecorded work details: {report.resolution_notes}"
+
+            else:
+                reply += (
+                    "\nThis complaint is not marked as resolved. "
+                    "Here is the latest recorded progress."
+                )
+
+            if latest_update:
+                reply += (
+                    f"\n\nLatest activity: {latest_update.action}."
+                    f"\nDetails: {latest_update.notes or 'No additional details recorded.'}"
+                    f"\nDate: {latest_update.created_at.strftime('%d %b %Y at %H:%M')}."
+                )
+            else:
+                reply += "\n\nNo additional activity has been recorded yet."
+
+            if latest_followup:
+                reply += (
+                    f"\n\nYour latest follow-up request is marked "
+                    f"'{latest_followup.status}'."
+                )
+                if latest_followup.admin_response:
+                    reply += (
+                        f"\nAdministrator response: "
+                        f"{latest_followup.admin_response}"
+                    )
+
             followup_intent = re.search(
-                r"\\b(follow[\\s-]?up|no response|no one has responded|"
-                r"escalate|still waiting|chase|remind)\\b",
+                r"\b(follow[\s-]?up|no response|no one has responded|"
+                r"escalate|still waiting|chase|remind)\b",
                 content,
                 re.IGNORECASE
             )
@@ -912,18 +1017,13 @@ def care_message():
                     report.status
                 )
 
-                complaint_context += (
-                    " A new resident follow-up request has just been "
-                    "recorded in the administrator CARE inbox. Its status "
-                    "is New and it is awaiting human review. No officer "
-                    "acceptance or action has been confirmed."
+                reply += (
+                    "\n\nI have recorded your follow-up request in the "
+                    "administrator CARE inbox. It is awaiting human review. "
+                    "This does not mean an officer has already acted."
                 )
 
-    if reply:
-        # Keep ownership failures safe; do not send an unverified reference
-        # to Gemini or disclose whether another resident owns it.
-        pass
-    else:
+    if reply is None:
         reply = generate_care_reply(
             user_message=content,
             complaint_context=complaint_context
@@ -939,7 +1039,6 @@ def care_message():
     db.session.commit()
 
     return redirect(url_for("care"))
-
 
 @app.route("/admin/care")
 @admin_required
@@ -1076,6 +1175,10 @@ with app.app_context():
         "resolved_at": "DATETIME",
         "verified_at": "DATETIME",
         "verified_by_id": "INTEGER REFERENCES user(id)",
+        "ai_recommended_priority": "VARCHAR(20)",
+        "ai_risk_reason": "TEXT",
+        "ai_recommendation": "TEXT",
+        "ai_confidence": "VARCHAR(20)",
     }
 
     for column_name, column_type in new_report_columns.items():
