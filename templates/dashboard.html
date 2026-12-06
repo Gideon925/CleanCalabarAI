@@ -1,0 +1,674 @@
+{% extends "base.html" %}
+{% block title %}Command Centre | CleanCalabar AI
+
+
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-page" id="overview">
+
+    <div class="dashboard-welcome">
+        <div>
+            <span class="section-tag">CLEAN CALABAR AI · COMMAND CENTRE</span>
+            <h1>Welcome, {{ current_user.full_name.split(' ')[0] }}.</h1>
+            <p>Your community environmental monitoring workspace.</p>
+        </div>
+        <span class="admin-label">
+            {% if current_user.is_admin %}Administrator{% else %}Community Member{% endif %}
+        </span>
+    </div>
+
+    <nav class="single-page-nav">
+        <a href="#overview">Overview</a>
+        <a href="#analytics">Analytics</a>
+        <a href="#environment-map">Live Map</a>
+        <a href="#submit-report">Report Issue</a>
+        <a href="#reports">My Reports</a>
+        {% if current_user.is_admin %}
+        <a href="#administration">Administration</a>
+        {% endif %}
+    </nav>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-icon">▤</span>
+            <small>MY REPORTS</small>
+            <strong>{{ reports|length }}</strong>
+            <span class="stat-note">Reports submitted</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">◷</span>
+            <small>UNDER REVIEW</small>
+            <strong>{{ reports|selectattr('status', 'equalto', 'Under review')|list|length }}</strong>
+            <span class="stat-note">Being reviewed</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">✓</span>
+            <small>RESOLVED</small>
+            <strong>{{ reports|selectattr('status', 'equalto', 'Resolved')|list|length }}</strong>
+            <span class="stat-note">Marked resolved</span>
+        </div>
+    </div>
+
+    {% if current_user.is_admin %}
+    <div class="stats-grid stats-four">
+        <div class="stat-card">
+            <small>PLATFORM REPORTS</small>
+            <strong>{{ admin_stats.total }}</strong>
+            <span class="stat-note">All submissions</span>
+        </div>
+        <div class="stat-card">
+            <small>AWAITING REVIEW</small>
+            <strong>{{ admin_stats.pending }}</strong>
+            <span class="stat-note">New reports</span>
+        </div>
+        <div class="stat-card">
+            <small>UNDER REVIEW</small>
+            <strong>{{ admin_stats.reviewing }}</strong>
+            <span class="stat-note">Being assessed</span>
+        </div>
+        <div class="stat-card">
+            <small>COMMUNITY MEMBERS</small>
+            <strong>{{ admin_stats.users }}</strong>
+            <span class="stat-note">Registered users</span>
+        </div>
+    </div>
+    {% endif %}
+
+
+    <!-- REAL-TIME ANALYTICS -->
+    <section class="content-panel integrated-section" id="analytics">
+        <div class="panel-heading">
+            <div>
+                <span class="section-tag">DATA & INSIGHTS</span>
+                <h2>Environmental analytics</h2>
+                <p>
+                    {% if current_user.is_admin %}
+                    A platform-wide view of community environmental reports.
+                    {% else %}
+                    A visual breakdown of your environmental reports.
+                    {% endif %}
+                </p>
+            </div>
+            <span class="analytics-live-label">DATABASE ANALYTICS</span>
+        </div>
+
+        <div class="analytics-grid">
+            <div class="chart-card chart-card-wide">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Monthly report activity</h3>
+                        <p>Reports submitted over the last six months</p>
+                    </div>
+                </div>
+                <div class="chart-canvas chart-canvas-wide">
+                    <canvas id="monthlyReportsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Issue categories</h3>
+                        <p>Most reported environmental problems</p>
+                    </div>
+                </div>
+                <div class="chart-canvas">
+                    <canvas id="categoryReportsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Report progress</h3>
+                        <p>Current status of submitted reports</p>
+                    </div>
+                </div>
+                <div class="chart-canvas">
+                    <canvas id="statusReportsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        {% if not chart_data.monthly or not (chart_data.monthly|sum) %}
+        <p class="analytics-empty">
+            Your charts will come alive as environmental reports are submitted.
+        </p>
+        {% endif %}
+    </section>
+
+    <!-- ENVIRONMENTAL MAP -->
+    <section class="content-panel integrated-section" id="environment-map">
+        <div class="panel-heading">
+            <div>
+                <span class="section-tag">LOCATION INTELLIGENCE</span>
+                <h2>Environmental report map</h2>
+                <p>Explore reports submitted with GPS coordinates.</p>
+            </div>
+            <a href="#submit-report" class="text-link">Report an issue ↓</a>
+        </div>
+
+        <div class="map-summary">
+            <div class="map-stat">
+                <small>GPS REPORTS</small>
+                <strong id="mapReportCount">0</strong>
+            </div>
+            <div class="map-stat">
+                <small>HIGH / CRITICAL</small>
+                <strong id="mapUrgentCount">0</strong>
+            </div>
+            <div class="map-stat">
+                <small>RESOLVED</small>
+                <strong id="mapResolvedCount">0</strong>
+            </div>
+        </div>
+
+        <div class="map-legend">
+            <span><i class="legend-dot low"></i> Low</span>
+            <span><i class="legend-dot medium"></i> Medium</span>
+            <span><i class="legend-dot high"></i> High</span>
+            <span><i class="legend-dot critical"></i> Critical</span>
+            <span><i class="legend-dot unassessed"></i> Unassessed</span>
+        </div>
+
+        <div id="environmentMap" aria-label="Environmental reports map"></div>
+        <p id="mapMessage" class="map-message">Loading GPS reports...</p>
+    </section>
+
+    <!-- REPORT FORM -->
+    <section class="content-panel integrated-section" id="submit-report">
+        <div class="panel-heading">
+            <div>
+                <span class="section-tag">COMMUNITY REPORTING</span>
+                <h2>Report an environmental issue</h2>
+                <p>Submit a photograph and details for AI-assisted analysis.</p>
+            </div>
+        </div>
+
+        <form class="report-form" method="POST"
+              action="{{ url_for('new_report') }}"
+              enctype="multipart/form-data">
+
+            <div class="form-section-title">
+                <span>01</span>
+                <div>
+                    <h3>Identify the problem</h3>
+                    <p>Choose the issue you observed.</p>
+                </div>
+            </div>
+
+            <label>Problem category</label>
+            <select name="category" required>
+                <option value="">Select a category</option>
+                {% for key, value in CATEGORIES.items() %}
+                <option value="{{ key }}">{{ value }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Describe what happened</label>
+            <textarea name="description" rows="4" minlength="10"
+                      maxlength="2000" required
+                      placeholder="Describe the environmental issue, its size and other useful details..."></textarea>
+
+            <div class="form-section-title second-title">
+                <span>02</span>
+                <div>
+                    <h3>Where did it happen?</h3>
+                    <p>Provide a recognisable location in Calabar.</p>
+                </div>
+            </div>
+
+            <label>Location or street address</label>
+            <input name="location" maxlength="200" required
+                   placeholder="e.g. Watt Market, Calabar South">
+
+            <div class="gps-box">
+                <button type="button" class="button-secondary" id="getLocation">
+                    Use my current GPS location
+                </button>
+                <p id="gpsMessage">GPS is optional. You can enter the address manually.</p>
+                <input type="hidden" name="latitude" id="latitude">
+                <input type="hidden" name="longitude" id="longitude">
+            </div>
+
+            <div class="form-section-title second-title">
+                <span>03</span>
+                <div>
+                    <h3>Add photographic evidence</h3>
+                    <p>Upload a clear photograph of the issue.</p>
+                </div>
+            </div>
+
+            <label class="upload-box" for="photo">
+                <span class="upload-icon">↑</span>
+                <strong>Choose a photograph</strong>
+                <small>JPG, PNG or WEBP · Maximum 10 MB</small>
+                <input id="photo" type="file" name="photo"
+                       accept="image/jpeg,image/png,image/webp" required>
+                <span id="fileName" class="file-name">No file selected</span>
+            </label>
+
+            <div class="privacy-note">
+                Your report is associated with your account. Avoid including
+                people's faces or private information in photographs.
+            </div>
+
+            <button type="submit" class="button-primary full-button">
+                Submit environmental report →
+            </button>
+        </form>
+    </section>
+
+    <!-- MEMBER REPORT HISTORY -->
+    <section class="content-panel integrated-section" id="reports">
+        <div class="panel-heading">
+            <div>
+                <span class="section-tag">REPORT TRACKING</span>
+                <h2>My environmental reports</h2>
+                <p>Follow the progress of the issues you have submitted.</p>
+            </div>
+        </div>
+
+        {% if reports %}
+        <div class="report-list">
+            {% for report in reports %}
+            <div class="report-row">
+                <img src="{{ url_for('uploaded_file', filename=report.image_filename) }}"
+                     alt="Environmental report photograph">
+
+                <div class="report-main">
+                    <strong>{{ CATEGORIES.get(report.category, report.category) }}</strong>
+                    <span>{{ report.location }}</span>
+                    <small>{{ report.reference }} · {{ report.created_at.strftime('%d %b %Y') }}</small>
+                    <span class="status status-{{ report.status|lower|replace(' ', '-') }}">
+                        {{ report.status }}
+                    </span>
+
+                    {% if report.ai_summary %}
+                    <div class="ai-report-summary">
+                        <strong>Gemini AI analysis</strong>
+                        <p>{{ report.ai_summary }}</p>
+                        <small>AI category: {{ report.ai_category or 'Not available' }}
+                            · Severity: {{ report.ai_severity or 'Unassessed' }}</small>
+                    </div>
+                    {% else %}
+                    <small>AI analysis is unavailable for this report.</small>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>No reports yet</h3>
+            <p>Your environmental reports and their AI analysis will appear here.</p>
+            <a href="#submit-report" class="button-primary">Submit your first report →</a>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- ADMINISTRATION -->
+    {% if current_user.is_admin %}
+    <section class="content-panel integrated-section" id="administration">
+        <div class="panel-heading">
+            <div>
+                <span class="section-tag">PLATFORM MANAGEMENT</span>
+                <h2>Administrator control centre</h2>
+                <p>Review community reports and update their progress.</p>
+            </div>
+            <span class="admin-label">Administrator</span>
+        </div>
+
+        <form method="GET" action="{{ url_for('dashboard') }}"
+              class="admin-filter-panel" id="adminFilters">
+            <div class="filter-heading">
+                <div>
+                    <h3>Report filters</h3>
+                    <p>Narrow down reports by date, category and AI severity.</p>
+                </div>
+                <span>{{ admin_reports|length }} matching reports</span>
+            </div>
+
+            <div class="admin-filter-grid">
+                <label>
+                    Category
+                    <select name="category">
+                        <option value="">All categories</option>
+                        {% for key, value in CATEGORIES.items() %}
+                        <option value="{{ key }}"
+                            {% if request.args.get('category') == key %}selected{% endif %}>
+                            {{ value }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label>
+                    AI severity
+                    <select name="severity">
+                        <option value="">All severity levels</option>
+                        {% for level in ['low', 'medium', 'high', 'critical'] %}
+                        <option value="{{ level }}"
+                            {% if request.args.get('severity') == level %}selected{% endif %}>
+                            {{ level|capitalize }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <label>
+                    From date
+                    <input type="date" name="start_date"
+                           value="{{ request.args.get('start_date', '') }}">
+                </label>
+
+                <label>
+                    To date
+                    <input type="date" name="end_date"
+                           value="{{ request.args.get('end_date', '') }}">
+                </label>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="small-button">Apply filters</button>
+                <a href="{{ url_for('dashboard') }}#administration"
+                   class="filter-reset">Clear filters</a>
+                <a href="{{ url_for('export_admin_reports',
+                    category=request.args.get('category', ''),
+                    severity=request.args.get('severity', ''),
+                    start_date=request.args.get('start_date', ''),
+                    end_date=request.args.get('end_date', '')) }}"
+                   class="export-button">Download CSV</a>
+            </div>
+        </form>
+
+        {% if admin_reports %}
+        <div class="admin-reports">
+            {% for report in admin_reports %}
+            <div class="admin-report">
+                <img src="{{ url_for('uploaded_file', filename=report.image_filename) }}"
+                     alt="Report photograph">
+
+                <div class="admin-report-info">
+                    <strong>{{ CATEGORIES.get(report.category, report.category) }}</strong>
+                    <span>{{ report.location }}</span>
+                    <small>
+                        {{ report.reference }} · {{ report.reporter.full_name }}
+                        · {{ report.created_at.strftime('%d %b %Y') }}
+                    </small>
+
+                    {% if report.ai_summary %}
+                    <small>AI: {{ report.ai_severity or 'Unassessed' }} — {{ report.ai_summary }}</small>
+                    {% endif %}
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('update_report_status', report_id=report.id) }}"
+                      class="status-form">
+                    <select name="status" aria-label="Update report status">
+                        {% for status in ['Submitted', 'Under review', 'In progress', 'Resolved'] %}
+                        <option value="{{ status }}"
+                            {% if report.status == status %}selected{% endif %}>
+                            {{ status }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="small-button">Update</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>No community reports yet</h3>
+            <p>New submissions will appear here.</p>
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+</section>
+
+<link rel="stylesheet"
+ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+ crossorigin="">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+ crossorigin=""></script>
+
+<script>
+(function () {
+    const mapElement = document.getElementById("environmentMap");
+    if (!mapElement || typeof L === "undefined") return;
+
+    const map = L.map("environmentMap").setView([4.9757, 8.3417], 13);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const colors = {
+        low: "#26965a",
+        medium: "#d5a329",
+        high: "#e47727",
+        critical: "#d43b3b",
+        unassessed: "#687b70"
+    };
+
+    fetch("{{ url_for('reports_api') }}")
+    .then(response => {
+        if (!response.ok) throw new Error("Could not load reports");
+        return response.json();
+    })
+    .then(reports => {
+        let urgent = 0;
+        let resolved = 0;
+        const bounds = [];
+
+        reports.forEach(report => {
+            const severity = (report.severity || "unassessed").toLowerCase();
+            const color = colors[severity] || colors.unassessed;
+
+            if (severity === "high" || severity === "critical") urgent++;
+            if (report.status === "Resolved") resolved++;
+
+            const marker = L.circleMarker(
+                [report.latitude, report.longitude],
+                {
+                    radius: 9,
+                    color: color,
+                    fillColor: color,
+                    fillOpacity: 0.85,
+                    weight: 2
+                }
+            ).addTo(map);
+
+            const popup = document.createElement("div");
+            const heading = document.createElement("strong");
+            heading.textContent = report.category;
+
+            const location = document.createElement("p");
+            location.textContent = report.location;
+
+            const details = document.createElement("p");
+            details.textContent = report.reference + " · " + report.status;
+
+            const severityText = document.createElement("p");
+            severityText.textContent = "AI severity: " + report.severity;
+
+            popup.append(heading, location, details, severityText);
+            marker.bindPopup(popup);
+            bounds.push([report.latitude, report.longitude]);
+        });
+
+        document.getElementById("mapReportCount").textContent = reports.length;
+        document.getElementById("mapUrgentCount").textContent = urgent;
+        document.getElementById("mapResolvedCount").textContent = resolved;
+
+        document.getElementById("mapMessage").textContent = reports.length
+            ? "Showing " + reports.length + " GPS-tagged environmental reports."
+            : "No GPS-tagged reports yet. Submit a report with GPS coordinates to see it here.";
+
+        if (bounds.length) {
+            map.fitBounds(bounds, {padding: [35, 35], maxZoom: 15});
+        }
+    })
+    .catch(() => {
+        document.getElementById("mapMessage").textContent =
+            "Could not load reports. Please refresh the dashboard.";
+    });
+
+    setTimeout(() => map.invalidateSize(), 300);
+})();
+
+const photoInput = document.getElementById("photo");
+if (photoInput) {
+    photoInput.addEventListener("change", () => {
+        document.getElementById("fileName").textContent =
+            photoInput.files.length ? photoInput.files[0].name : "No file selected";
+    });
+}
+
+const gpsButton = document.getElementById("getLocation");
+if (gpsButton) {
+    gpsButton.addEventListener("click", () => {
+        const message = document.getElementById("gpsMessage");
+
+        if (!navigator.geolocation) {
+            message.textContent = "GPS is not supported by this browser.";
+            return;
+        }
+
+        message.textContent = "Requesting your location permission...";
+
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                document.getElementById("latitude").value = position.coords.latitude;
+                document.getElementById("longitude").value = position.coords.longitude;
+                message.textContent = "GPS location captured. Make sure this is where the issue occurred.";
+            },
+            () => {
+                message.textContent = "Could not get your location. Enter the address manually.";
+            },
+            {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000}
+        );
+    });
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const data = {{ chart_data|tojson }};
+    const monthlyCanvas = document.getElementById("monthlyReportsChart");
+    const categoryCanvas = document.getElementById("categoryReportsChart");
+    const statusCanvas = document.getElementById("statusReportsChart");
+
+    if (typeof Chart === "undefined") return;
+
+    Chart.defaults.font.family = "'DM Sans', sans-serif";
+    Chart.defaults.color = "#718078";
+
+    if (monthlyCanvas) {
+        new Chart(monthlyCanvas, {
+            type: "line",
+            data: {
+                labels: data.months,
+                datasets: [{
+                    label: "Reports",
+                    data: data.monthly,
+                    borderColor: "#176b4a",
+                    backgroundColor: "rgba(23, 107, 74, 0.12)",
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.38,
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: "#b4df54"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 },
+                        grid: { color: "rgba(120, 140, 125, 0.12)" }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    if (categoryCanvas) {
+        new Chart(categoryCanvas, {
+            type: "doughnut",
+            data: {
+                labels: data.categories,
+                datasets: [{
+                    data: data.category_values,
+                    backgroundColor: ["#176b4a", "#b4df54", "#e5a33b", "#7297b5"],
+                    borderColor: "#ffffff",
+                    borderWidth: 3,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "65%",
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: { usePointStyle: true, padding: 18 }
+                    }
+                }
+            }
+        });
+    }
+
+    if (statusCanvas) {
+        new Chart(statusCanvas, {
+            type: "bar",
+            data: {
+                labels: data.statuses,
+                datasets: [{
+                    label: "Reports",
+                    data: data.status_values,
+                    backgroundColor: ["#9ba9a0", "#e5a33b", "#7297b5", "#58a879"],
+                    borderRadius: 7,
+                    maxBarThickness: 38
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: { precision: 0 },
+                        grid: { color: "rgba(120, 140, 125, 0.12)" }
+                    },
+                    y: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#103d30">
+    <title>Administrator Login | CleanCalabar AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: #f3f6f2;
+            font-family: 'DM Sans', sans-serif;
+            color: #18392e;
+        }
+        .admin-login-layout {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+        }
+        .admin-login-visual {
+            background: linear-gradient(145deg, #103d30, #09271f);
+            color: white;
+            padding: 65px 9%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .admin-login-visual:after {
+            content: "";
+            position: absolute;
+            width: 430px;
+            height: 430px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            right: -150px;
+            bottom: -170px;
+            box-shadow: 0 0 0 45px rgba(255,255,255,.025),
+                        0 0 0 90px rgba(255,255,255,.025);
+        }
+        .admin-brand {
+            color: white;
+            text-decoration: none;
+            font-family: Manrope, sans-serif;
+            font-size: 23px;
+            font-weight: 800;
+        }
+        .admin-brand span { color: #c5f36b; }
+        .visual-content { max-width: 570px; position: relative; z-index: 1; }
+        .visual-tag {
+            color: #c5f36b;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+        .visual-content h1 {
+            font-family: Manrope, sans-serif;
+            font-size: clamp(38px, 5vw, 62px);
+            line-height: 1.08;
+            margin: 22px 0;
+        }
+        .visual-content p {
+            color: #d0ded6;
+            line-height: 1.8;
+            max-width: 470px;
+        }
+        .visual-footer {
+            color: #b8cfc2;
+            font-size: 13px;
+            position: relative;
+            z-index: 1;
+        }
+        .admin-login-main {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 45px 8%;
+        }
+        .login-card { width: 100%; max-width: 440px; }
+        .login-card .eyebrow {
+            color: #648174;
+            font-weight: 800;
+            font-size: 11px;
+            letter-spacing: 1.8px;
+        }
+        .login-card h2 {
+            font-family: Manrope, sans-serif;
+            font-size: 34px;
+            margin: 13px 0 8px;
+        }
+        .login-card > p {
+            color: #718279;
+            line-height: 1.7;
+            margin-bottom: 32px;
+        }
+        .admin-login-form label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin: 19px 0 8px;
+        }
+        .admin-login-form input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #dce5dd;
+            background: white;
+            border-radius: 10px;
+            font: inherit;
+            outline: none;
+        }
+        .admin-login-form input:focus {
+            border-color: #39765a;
+            box-shadow: 0 0 0 3px rgba(57,118,90,.1);
+        }
+        .admin-login-form button {
+            width: 100%;
+            margin-top: 25px;
+            border: 0;
+            border-radius: 10px;
+            padding: 16px;
+            color: #103d30;
+            background: #c5f36b;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .admin-login-form button:hover { background: #b4e653; }
+        .security-note {
+            margin-top: 24px;
+            padding: 14px;
+            border-radius: 10px;
+            background: #edf4ed;
+            color: #557060;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .login-back {
+            display: inline-block;
+            margin-top: 26px;
+            color: #39765a;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .login-flashes { margin-bottom: 16px; }
+        .login-flashes .flash {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #fff0ed;
+            color: #a33c2b;
+            font-size: 13px;
+        }
+        @media(max-width: 800px) {
+            .admin-login-layout { grid-template-columns: 1fr; }
+            .admin-login-visual { min-height: 290px; padding: 30px 7%; }
+            .visual-content { margin: 50px 0 25px; }
+            .visual-content h1 { font-size: 39px; }
+            .visual-footer { display: none; }
+            .admin-login-main { padding: 45px 7%; }
+        }
+    </style>
+</head>
+<body>
+<div class="admin-login-layout">
+    <aside class="admin-login-visual">
+        <a href="/" class="admin-brand">CleanCalabar <span>AI</span></a>
+        <div class="visual-content">
+            <span class="visual-tag">ENVIRONMENTAL OPERATIONS</span>
+            <h1>A cleaner Calabar starts with action.</h1>
+            <p>
+                Manage community reports, coordinate environmental response
+                teams and monitor the progress of issues across Calabar.
+            </p>
+        </div>
+        <div class="visual-footer">CleanCalabar AI · Administrator Portal · Cross River State</div>
+    </aside>
+
+    <main class="admin-login-main">
+        <div class="login-card">
+            <span class="eyebrow">SECURE ADMINISTRATOR ACCESS</span>
+            <h2>Welcome back.</h2>
+            <p>Sign in with your administrator account to manage environmental reports.</p>
+
+            <div class="login-flashes">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="flash">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+            </div>
+
+            <form class="admin-login-form" method="POST" action="{{ url_for('admin_login') }}">
+                <label for="email">Administrator email</label>
+                <input id="email" type="email" name="email" placeholder="admin@example.com" autocomplete="username" required>
+
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+
+                <button type="submit">Access control centre</button>
+            </form>
+
+            <div class="security-note">
+                This portal is restricted to authorised CleanCalabar AI administrators.
+                Keep your login details private.
+            </div>
+
+            <a href="/" class="login-back">← Return to community website</a>
+        </div>
+    </main>
+</div>
+</body>
+</html>

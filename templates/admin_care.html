@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}CARE Follow-up Inbox | CleanCalabar AI{% endblock %}
+{% block content %}
+<section class="care-page">
+    <span class="section-tag">ADMINISTRATION · CITIZEN SUPPORT</span>
+    <h1>CARE Follow-up Inbox</h1>
+    <p>Review resident follow-up requests and send an official response.</p>
+
+    {% if followup_items %}
+        {% for item, report, resident in followup_items %}
+        <article class="content-panel" style="background:white;border:1px solid #e3eae2;border-radius:16px;padding:22px;margin:18px 0">
+            <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                <h2>{{ report.reference if report else 'Complaint unavailable' }}</h2>
+                <strong>{{ item.status }}</strong>
+            </div>
+            <p><strong>Resident:</strong> {{ resident.full_name if resident else 'Unknown' }}</p>
+            <p><strong>Complaint status:</strong> {{ report.status if report else 'Unavailable' }}</p>
+            <p><strong>Submitted:</strong> {{ item.created_at.strftime('%d %B %Y at %H:%M') }}</p>
+            <p><strong>Follow-up request:</strong></p>
+            <p style="white-space:pre-line">{{ item.message }}</p>
+
+            {% if item.admin_response %}
+            <div style="background:#eff5e9;padding:14px;border-radius:10px">
+                <strong>Response already sent</strong>
+                <p>{{ item.admin_response }}</p>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('respond_to_care_followup', followup_id=item.id) }}">
+                <label for="response-{{ item.id }}">Administrator response</label>
+                <textarea id="response-{{ item.id }}" name="response" rows="3" maxlength="3000" required style="width:100%;padding:12px;border:1px solid #dce5da;border-radius:10px" placeholder="Write a clear response to the resident...">{{ item.admin_response or '' }}</textarea>
+                <button class="button-primary" type="submit" style="margin-top:10px">Send response</button>
+            </form>
+        </article>
+        {% endfor %}
+    {% else %}
+        <div class="content-panel" style="background:white;padding:28px;border-radius:16px">
+            <h2>No follow-up requests yet</h2>
+            <p>New resident requests submitted through CARE will appear here.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

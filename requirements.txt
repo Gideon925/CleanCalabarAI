@@ -1,0 +1,7 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+python-dotenv
+Pillow
+requests
+gunicorn

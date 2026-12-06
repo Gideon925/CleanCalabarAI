@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ report.reference }} | CleanCalabar AI{% endblock %}
+
+{% block content %}
+<section class="detail-page">
+
+    <a href="{{ url_for('dashboard') }}" class="back-link">
+        ← Back to dashboard
+    </a>
+
+    <div class="detail-heading">
+        <div>
+            <span class="section-tag">ENVIRONMENTAL REPORT</span>
+            <h1>{{ CATEGORIES.get(report.category, report.category) }}</h1>
+            <p>
+                Reference: <strong>{{ report.reference }}</strong>
+                · Submitted {{ report.created_at.strftime('%d %B %Y at %H:%M') }}
+            </p>
+        </div>
+        <span class="status status-{{ report.status|lower|replace(' ', '-') }}">
+            {{ report.status }}
+        </span>
+    </div>
+
+    <div class="detail-grid">
+
+        <div>
+            <div class="detail-image">
+                <img
+                    src="{{ url_for('uploaded_file', filename=report.image_filename) }}"
+                    alt="Environmental report photograph">
+            </div>
+
+            <div class="content-panel" style="margin-top:20px">
+                <h3>Report information</h3>
+
+                <label>Location</label>
+                <p>{{ report.location }}</p>
+
+                <label>Description</label>
+                <p>{{ report.description }}</p>
+
+                <label>Submitted by</label>
+                <p>{{ report.reporter.full_name }}</p>
+
+                <label>Current status</label>
+                <p>{{ report.status }}</p>
+            </div>
+        </div>
+
+        <div class="content-panel ai-panel">
+            <div class="ai-panel-heading">
+                <span class="ai-icon">AI</span>
+                <div>
+                    <span class="section-tag">CLEAN CALABAR INTELLIGENCE</span>
+                    <h2>AI image assessment</h2>
+                </div>
+            </div>
+
+            {% if report.ai_summary %}
+
+                <div class="ai-success">
+                    <span>Analysis completed</span>
+                </div>
+
+                <div class="ai-stat-grid">
+                    <div class="ai-stat">
+                        <small>Detected category</small>
+                        <strong>{{ report.ai_category|title }}</strong>
+                    </div>
+
+                    <div class="ai-stat">
+                        <small>Suggested severity</small>
+                        <strong class="severity-{{ report.ai_severity|lower }}">
+                            {{ report.ai_severity|title }}
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="ai-description">
+                    <h3>What the AI detected</h3>
+                    <p>{{ report.ai_summary }}</p>
+                </div>
+
+                <div class="ai-disclaimer">
+                    AI assessments are suggestions based on the submitted
+                    photograph. Human review is required before any official
+                    environmental action is taken.
+                </div>
+
+            {% else %}
+
+                <div class="ai-pending">
+                    <h3>AI assessment unavailable</h3>
+                    <p>
+                        This report has been saved successfully, but an AI
+                        assessment could not be completed. The report remains
+                        available for human review.
+                    </p>
+                </div>
+
+            {% endif %}
+        </div>
+
+    </div>
+</section>
+{% endblock %}

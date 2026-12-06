@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+{% block title %}Operations Centre | CleanCalabar AI{% endblock %}
+
+{% block content %}
+<style>
+.admin-centre{max-width:1400px;margin:0 auto;padding:30px 20px 70px;color:#172b25}
+.admin-hero{background:linear-gradient(120deg,#103c2c,#176344);color:white;border-radius:22px;padding:34px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:25px}
+.admin-hero .eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#b8e7a0}
+.admin-hero h1{font-size:clamp(28px,4vw,42px);margin:10px 0}
+.admin-hero p{color:#d2e7da;margin:0}
+.admin-hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.admin-hero-actions a{padding:12px 17px;border-radius:10px;text-decoration:none;font-weight:700;background:#d5f3a9;color:#173c2a}
+.admin-hero-actions a.secondary{background:#ffffff18;color:white;border:1px solid #ffffff55}
+.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:24px}
+.admin-stat{background:white;border:1px solid #e5ece7;border-radius:16px;padding:21px;box-shadow:0 5px 18px #173c2a08}
+.admin-stat small{font-size:10px;font-weight:800;letter-spacing:1px;color:#75847b}
+.admin-stat strong{display:block;font-size:34px;margin:10px 0 4px;color:#163e2c}
+.admin-stat span{font-size:12px;color:#78867e}
+.admin-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.admin-panel{background:white;border:1px solid #e5ece7;border-radius:18px;padding:22px;margin-bottom:20px;box-shadow:0 5px 18px #173c2a08}
+.admin-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.admin-panel-heading h2{font-size:20px;margin:0;color:#173e2d}
+.admin-panel-heading p{font-size:12px;color:#78867e;margin:5px 0 0}
+.admin-report{border:1px solid #e8eee9;border-radius:15px;margin-bottom:17px;overflow:hidden}
+.admin-report:last-child{margin-bottom:0}
+.report-top{display:grid;grid-template-columns:145px minmax(0,1fr);gap:17px;padding:16px}
+.report-top>img{width:145px;height:130px;object-fit:cover;border-radius:11px;background:#edf2ee}
+.report-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.report-heading h3{font-size:17px;margin:0 0 7px;color:#183e2d}
+.report-meta{font-size:12px;color:#75847b;line-height:1.8}
+.report-description{font-size:13px;color:#4e6056;line-height:1.6;margin:10px 0}
+.report-links{display:flex;gap:13px;flex-wrap:wrap;font-size:12px;font-weight:700}
+.report-links a{color:#176344;text-decoration:none}
+.status-pill,.priority-pill{display:inline-block;padding:6px 9px;border-radius:20px;font-size:10px;font-weight:800;background:#edf4ef;color:#315b42}
+.priority-critical{background:#ffe5e3;color:#a62c25}
+.priority-high{background:#fff0dc;color:#98530c}
+.priority-medium{background:#eaf2ff;color:#315b89}
+.priority-low{background:#edf4ef;color:#426b4d}
+.report-workspace{border-top:1px solid #e8eee9;padding:17px;background:#fbfdfb;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.admin-form-card{background:white;border:1px solid #e6ece7;border-radius:12px;padding:15px}
+.admin-form-card h4{font-size:13px;margin:0 0 12px;color:#1c4934}
+.admin-form-card label{display:block;font-size:11px;font-weight:700;color:#52655a;margin:10px 0 5px}
+.admin-form-card input,.admin-form-card select,.admin-form-card textarea{width:100%;box-sizing:border-box;border:1px solid #dce5de;border-radius:8px;padding:10px;font:inherit;font-size:12px;background:#fff;color:#263b30}
+.admin-form-card textarea{min-height:65px;resize:vertical}
+.admin-form-card button{border:0;background:#176344;color:white;padding:10px 14px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;margin-top:12px}
+.admin-form-card button:hover{background:#10452f}
+.admin-form-card .approve{background:#287a48}
+.admin-form-card .reject{background:#a33b32}
+.form-help{font-size:10px;color:#829087;margin-top:7px;line-height:1.5}
+.admin-history{border-top:1px solid #e8eee9;padding:16px 18px}
+.admin-history summary{font-size:12px;font-weight:800;color:#28563c;cursor:pointer}
+.history-entry{border-left:2px solid #cfe3d4;padding:2px 0 12px 13px;margin:13px 0 0 4px}
+.history-entry strong{font-size:12px;color:#294c37}
+.history-entry p{font-size:11px;color:#65756b;margin:5px 0}
+.history-entry small{font-size:10px;color:#8a968e}
+.history-entry img{display:block;max-width:180px;max-height:120px;object-fit:cover;border-radius:8px;margin-top:8px}
+.admin-side-card{background:white;border:1px solid #e5ece7;border-radius:16px;padding:19px;margin-bottom:18px}
+.admin-side-card h3{font-size:15px;color:#1b4932;margin:0 0 14px}
+.admin-side-card p{font-size:12px;color:#718077;line-height:1.6}
+.progress-row{margin:14px 0}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:#5c6e63;margin-bottom:6px}
+.progress-track{height:8px;background:#edf2ee;border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;background:#6eaa65;border-radius:10px}
+.empty-admin{padding:40px 20px;text-align:center;color:#7a887f}
+.empty-admin h3{color:#254b35}
+.admin-footer-note{font-size:11px;color:#839087;text-align:center;margin-top:25px}
+@media(max-width:950px){.admin-layout{grid-template-columns:1fr}.admin-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.admin-side-card{margin:0}}
+@media(max-width:650px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stat{padding:15px}.admin-stat strong{font-size:28px}.report-top{grid-template-columns:95px minmax(0,1fr);gap:12px;padding:12px}.report-top>img{width:95px;height:105px}.report-workspace{grid-template-columns:1fr;padding:12px}.admin-panel{padding:15px}.admin-hero{padding:24px}.admin-side{grid-template-columns:1fr}}
+@media print{header,nav,footer,.admin-hero-actions,.report-workspace,.admin-side,.admin-footer-note{display:none!important}.admin-centre{max-width:none;padding:0}.admin-layout{display:block}.admin-panel,.admin-stat,.admin-report{box-shadow:none;break-inside:avoid}.report-workspace{display:none}}
+</style>
+
+<section class="admin-centre">
+    <div class="admin-hero">
+        <div>
+            <div class="eyebrow">CLEANCALABAR AI · ADMINISTRATION</div>
+            <h1>Operations Centre</h1>
+            <p>Monitor complaints, coordinate field response and verify completed work.</p>
+        </div>
+        <div class="admin-hero-actions">
+            <a href="#complaints">Manage complaints</a>
+            <a class="secondary" href="{{ url_for('admin_logout') }}">Sign out</a>
+            <a class="secondary" href="#" onclick="window.print();return false;">Print dashboard</a>
+        </div>
+    </div>
+
+    <div class="admin-stats">
+        <div class="admin-stat">
+            <small>TOTAL COMPLAINTS</small>
+            <strong>{{ total }}</strong>
+            <span>All community submissions</span>
+        </div>
+        <div class="admin-stat">
+            <small>NEW COMPLAINTS</small>
+            <strong>{{ pending }}</strong>
+            <span>Awaiting initial review</span>
+        </div>
+        <div class="admin-stat">
+            <small>UNDER REVIEW</small>
+            <strong>{{ reviewing }}</strong>
+            <span>Currently being assessed</span>
+        </div>
+        <div class="admin-stat">
+            <small>RESOLVED</small>
+            <strong>{{ resolved }}</strong>
+            <span>Verified completed complaints</span>
+        </div>
+    </div>
+
+    <div class="admin-layout">
+        <main>
+            <section class="admin-panel" id="complaints">
+                <div class="admin-panel-heading">
+                    <div>
+                        <h2>Complaint management</h2>
+                        <p>{{ users }} registered community members · {{ reports|length }} complaints displayed</p>
+                    </div>
+                </div>
+
+                {% if reports %}
+                    {% for report in reports %}
+                    <article class="admin-report">
+                        <div class="report-top">
+                            <img src="{{ url_for('uploaded_file', filename=report.image_filename) }}" alt="Complaint photograph">
+                            <div>
+                                <div class="report-heading">
+                                    <div>
+                                        <h3>{{ CATEGORIES.get(report.category, report.category) }}</h3>
+                                        <span class="status-pill">{{ report.status }}</span>
+                                        <span class="priority-pill priority-{{ (report.priority or 'Medium')|lower }}">{{ report.priority or 'Medium' }} priority</span>
+                                    </div>
+                                </div>
+                                <div class="report-meta">
+                                    <strong>{{ report.reference }}</strong><br>
+                                    {{ report.location }}<br>
+                                    Reported by {{ report.reporter.full_name }} · {{ report.created_at.strftime('%d %b %Y, %H:%M') }}
+                                    {% if report.assigned_department %}
+                                    <br>Department: {{ report.assigned_department }}
+                                    {% endif %}
+                                    {% if report.assigned_officer %}
+                                    · Officer: {{ report.assigned_officer }}
+                                    {% endif %}
+                                </div>
+                                <p class="report-description">{{ report.description }}</p>
+                                <div class="report-links">
+                                    <a href="{{ url_for('report_detail', report_id=report.id) }}">Open full complaint</a>
+                                    {% if report.latitude and report.longitude %}
+                                    <a href="https://www.openstreetmap.org/?mlat={{ report.latitude }}&mlon={{ report.longitude }}#map=17/{{ report.latitude }}/{{ report.longitude }}" target="_blank" rel="noopener">View GPS location</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if report.ai_summary %}
+                        <div style="padding:0 17px 15px">
+                            <div style="background:#f0f7f1;border-radius:10px;padding:12px">
+                                <strong style="font-size:11px;color:#24583a">AI ASSESSMENT</strong>
+                                <p style="font-size:12px;color:#53675a;margin:6px 0">{{ report.ai_summary }}</p>
+                                {% if report.ai_severity %}
+                                <span class="priority-pill">{{ report.ai_severity }} severity</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="report-workspace">
+                            <form class="admin-form-card" method="POST" action="{{ url_for('assign_report', report_id=report.id) }}">
+                                <h4>1. Assignment and priority</h4>
+                                <label>Priority</label>
+                                <select name="priority">
+                                    {% for priority in ['Low','Medium','High','Critical'] %}
+                                    <option value="{{ priority }}" {% if report.priority == priority %}selected{% endif %}>{{ priority }}</option>
+                                    {% endfor %}
+                                </select>
+                                <label>Responsible department</label>
+                                <input name="department" maxlength="120" value="{{ report.assigned_department or '' }}" placeholder="e.g. Waste Management">
+                                <label>Assigned field officer</label>
+                                <input name="officer" maxlength="120" value="{{ report.assigned_officer or '' }}" placeholder="Officer name">
+                                <label>Assignment notes</label>
+                                <textarea name="notes" maxlength="2000" placeholder="Instructions for the assigned team"></textarea>
+                                <button type="submit">Save assignment</button>
+                            </form>
+
+                            <form class="admin-form-card" method="POST" enctype="multipart/form-data" action="{{ url_for('update_report_progress', report_id=report.id) }}">
+                                <h4>2. Work progress update</h4>
+                                <label>Current stage</label>
+                                <select name="status">
+                                    {% for status in ['Submitted','Under review','In progress','Awaiting verification'] %}
+                                    <option value="{{ status }}" {% if report.status == status %}selected{% endif %}>{{ status }}</option>
+                                    {% endfor %}
+                                </select>
+                                <label>Work completed / progress notes</label>
+                                <textarea name="notes" maxlength="2000" placeholder="Describe inspection, action taken or remaining work"></textarea>
+                                <label>Evidence photograph (optional)</label>
+                                <input type="file" name="evidence" accept="image/png,image/jpeg,image/webp">
+                                <p class="form-help">Upload a photograph showing inspection or work completed. Use Awaiting verification when the team says the issue is fixed.</p>
+                                <button type="submit">Save progress update</button>
+                            </form>
+
+                            {% if report.status == 'Awaiting verification' %}
+                            <form class="admin-form-card" method="POST" action="{{ url_for('verify_report_resolution', report_id=report.id) }}" style="grid-column:1/-1">
+                                <h4>3. Verify resolution</h4>
+                                <p class="form-help">Review the field team's notes and evidence before approving the complaint as resolved.</p>
+                                <label>Verification notes</label>
+                                <textarea name="notes" maxlength="2000" placeholder="Record your inspection findings"></textarea>
+                                <div style="display:flex;gap:9px;flex-wrap:wrap">
+                                    <button class="approve" type="submit" name="decision" value="approve">Approve resolution</button>
+                                    <button class="reject" type="submit" name="decision" value="reject">Reject · Return to work</button>
+                                </div>
+                            </form>
+                            {% elif report.status == 'Resolved' %}
+                            <div class="admin-form-card" style="grid-column:1/-1">
+                                <h4>Resolution verified</h4>
+                                <p class="form-help">This complaint is marked as resolved. Verification date: {{ report.verified_at.strftime('%d %b %Y, %H:%M') if report.verified_at else 'Not recorded' }}.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if report.updates %}
+                        <details class="admin-history">
+                            <summary>View activity history ({{ report.updates|length }} updates)</summary>
+                            {% for update in report.updates|sort(attribute='created_at', reverse=true) %}
+                            <div class="history-entry">
+                                <strong>{{ update.action }}</strong>
+                                {% if update.status %}<span class="status-pill">{{ update.status }}</span>{% endif %}
+                                {% if update.notes %}<p>{{ update.notes }}</p>{% endif %}
+                                <small>
+                                    {% if update.actor %}{{ update.actor.full_name }} · {% else %}System · {% endif %}
+                                    {{ update.created_at.strftime('%d %b %Y, %H:%M') }}
+                                </small>
+                                {% if update.image_filename %}
+                                <img src="{{ url_for('uploaded_file', filename=update.image_filename) }}" alt="Work evidence">
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </details>
+                        {% endif %}
+                    </article>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-admin">
+                        <h3>No complaints yet</h3>
+                        <p>New reports submitted by residents will appear here.</p>
+                    </div>
+                {% endif %}
+            </section>
+        </main>
+
+        <aside class="admin-side">
+            <div class="admin-side-card">
+                <h3>Platform at a glance</h3>
+                <p>Registered community members</p>
+                <strong style="font-size:30px;color:#1b5637">{{ users }}</strong>
+                <div class="progress-row">
+                    <div class="progress-label"><span>New submissions</span><strong>{{ pending }}</strong></div>
+                    <div class="progress-track"><div class="progress-fill" style="width:{{ (pending / total * 100)|round|int if total else 0 }}%"></div></div>
+                </div>
+                <div class="progress-row">
+                    <div class="progress-label"><span>Under review</span><strong>{{ reviewing }}</strong></div>
+                    <div class="progress-track"><div class="progress-fill" style="width:{{ (reviewing / total * 100)|round|int if total else 0 }}%"></div></div>
+                </div>
+                <div class="progress-row">
+                    <div class="progress-label"><span>Resolved</span><strong>{{ resolved }}</strong></div>
+                    <div class="progress-track"><div class="progress-fill" style="width:{{ (resolved / total * 100)|round|int if total else 0 }}%"></div></div>
+                </div>
+            </div>
+
+            <div class="admin-side-card">
+                <h3>Administrator workflow</h3>
+                <p><strong>1. Review:</strong> Examine the resident's description, photograph and AI assessment.</p>
+                <p><strong>2. Assign:</strong> Set priority, department and responsible officer.</p>
+                <p><strong>3. Track:</strong> Record work progress and attach evidence.</p>
+                <p><strong>4. Verify:</strong> Approve or reject the team's resolution claim.</p>
+                <p><strong>5. Close:</strong> Approved complaints become resolved.</p>
+            </div>
+
+            <div class="admin-side-card">
+                <h3>Quick navigation</h3>
+                <p><a href="{{ url_for('dashboard') }}" style="color:#176344;font-weight:700">Community dashboard</a></p>
+                <p><a href="{{ url_for('admin_logout') }}" style="color:#176344;font-weight:700">Administrator sign out</a></p>
+            </div>
+        </aside>
+    </div>
+
+    <p class="admin-footer-note">CleanCalabar AI · Environmental Complaint Management</p>
+</section>
+{% endblock %}

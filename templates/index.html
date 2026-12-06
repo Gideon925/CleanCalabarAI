@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#103d30">
+    <meta name="description" content="CleanCalabar AI helps residents report waste, blocked drainage and flooding using artificial intelligence.">
+    <title>CleanCalabar AI | A Cleaner Calabar Starts With Us</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="brand">
+        <span class="brand-icon">C<span>+</span></span>
+        <span>CleanCalabar<span class="brand-ai"> AI</span></span>
+    </a>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+
+    <nav class="nav-links" id="navLinks">
+        <a href="#how-it-works">How it works</a>
+        <a href="#problems">Report issues</a>
+        <a href="#about">About us</a>
+        <a href="{{ url_for('login') }}" class="mobile-auth-link">Sign In</a>
+        <a href="{{ url_for('register') }}" class="mobile-register-link">Create Account</a>
+    </nav>
+
+    <div class="nav-auth-actions">
+        <a href="{{ url_for('login') }}" class="nav-signin">Sign In</a>
+        <a href="{{ url_for('register') }}" class="nav-register">Create Account <span>↗</span></a>
+    </div>
+</header>
+
+<main>
+
+<section class="hero">
+    <div class="hero-content">
+        <div class="eyebrow">
+            <span class="live-dot"></span>
+            TECHNOLOGY FOR A CLEANER CALABAR
+        </div>
+
+        <h1>A cleaner city.<br>A <span>smarter future.</span></h1>
+
+        <p class="hero-description">
+            Meet the AI-powered community platform helping Calabar residents
+            identify environmental problems, report them and work towards
+            a cleaner, safer city.
+        </p>
+
+        <div class="hero-actions">
+            <a href="{{ url_for('register') }}" class="button-primary">Join CleanCalabar AI <span>→</span></a>
+            <a href="{{ url_for('login') }}" class="button-secondary">I already have an account · Sign In</a>
+        </div>
+        <p class="hero-auth-note">New here? Create your free account. Already registered? Sign in to continue.</p>
+
+        <div class="hero-trust">
+            <div class="trust-icon">✳</div>
+            <div>
+                <strong>Powered by community action</strong>
+                <small>Every report can make a difference.</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="visual-glow"></div>
+
+        <div class="dashboard-preview">
+            <div class="preview-top">
+                <div>
+                    <span class="preview-label">COMMUNITY ENVIRONMENT</span>
+                    <h3>Calabar overview</h3>
+                </div>
+                <span class="status-pill"><span></span> Platform preview</span>
+            </div>
+
+            <div class="map-preview">
+                <div class="map-grid"></div>
+                <div class="road road-one"></div>
+                <div class="road road-two"></div>
+                <div class="road road-three"></div>
+                <div class="map-water"></div>
+
+                <div class="map-label label-one">CALABAR MUNICIPAL</div>
+                <div class="map-label label-two">CROSS RIVER</div>
+
+                <div class="map-pin pin-one"><span>!</span></div>
+                <div class="map-pin pin-two"><span>!</span></div>
+                <div class="map-pin pin-three"><span>!</span></div>
+
+                <div class="map-legend">
+                    <span><i class="legend-red"></i> Needs attention</span>
+                    <span><i class="legend-yellow"></i> Under review</span>
+                </div>
+            </div>
+
+            <div class="preview-bottom">
+                <div>
+                    <span class="mini-icon">◎</span>
+                    <div><strong>Location-based</strong><small>Community reports</small></div>
+                </div>
+                <div>
+                    <span class="mini-icon ai-icon">✳</span>
+                    <div><strong>AI-powered</strong><small>Smart detection</small></div>
+                </div>
+                <div>
+                    <span class="mini-icon check-icon">✓</span>
+                    <div><strong>Trackable</strong><small>Report progress</small></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="floating-card floating-ai">
+            <span class="floating-icon">✳</span>
+            <div><strong>AI intelligence</strong><small>Turning images into insights</small></div>
+        </div>
+
+        <div class="floating-card floating-location">
+            <span class="location-icon">⌖</span>
+            <div><strong>Calabar, Nigeria</strong><small>Built for our community</small></div>
+        </div>
+    </div>
+</section>
+
+<section class="impact-strip">
+    <div class="impact-item">
+        <span class="impact-symbol">◎</span>
+        <div><strong>Community first</strong><small>Residents are part of the solution</small></div>
+    </div>
+    <div class="impact-item">
+        <span class="impact-symbol">✳</span>
+        <div><strong>Artificial intelligence</strong><small>Smarter environmental analysis</small></div>
+    </div>
+    <div class="impact-item">
+        <span class="impact-symbol">⌖</span>
+        <div><strong>Location aware</strong><small>Understand problems by area</small></div>
+    </div>
+    <div class="impact-item">
+        <span class="impact-symbol">✓</span>
+        <div><strong>Action focused</strong><small>From reporting to resolution</small></div>
+    </div>
+</section>
+
+<section class="section problems-section" id="problems">
+    <div class="section-heading">
+        <div>
+            <span class="section-tag">WHAT WE ARE SOLVING</span>
+            <h2>Small actions.<br><span>Big environmental impact.</span></h2>
+        </div>
+        <p>Help bring attention to environmental challenges in your neighbourhood. A photograph and a location can be the beginning of a solution.</p>
+    </div>
+
+    <div class="problem-grid">
+        <article class="problem-card waste-card">
+            <div class="problem-image waste-image">
+                <span class="problem-number">01</span>
+                <span class="problem-emoji">♻</span>
+            </div>
+            <div class="problem-info">
+                <span class="problem-category">WASTE MANAGEMENT</span>
+                <h3>Illegal waste dumping</h3>
+                <p>Identify overflowing bins, refuse piles and illegal dumping locations.</p>
+                <a href="#report">Report this issue <span>→</span></a>
+            </div>
+        </article>
+
+        <article class="problem-card drainage-card">
+            <div class="problem-image drainage-image">
+                <span class="problem-number">02</span>
+                <span class="problem-emoji">≋</span>
+            </div>
+            <div class="problem-info">
+                <span class="problem-category">DRAINAGE</span>
+                <h3>Blocked drainage</h3>
+                <p>Bring attention to blocked drains and possible causes of water accumulation.</p>
+                <a href="#report">Report this issue <span>→</span></a>
+            </div>
+        </article>
+
+        <article class="problem-card flood-card">
+            <div class="problem-image flood-image">
+                <span class="problem-number">03</span>
+                <span class="problem-emoji">〰</span>
+            </div>
+            <div class="problem-info">
+                <span class="problem-category">FLOODING</span>
+                <h3>Flooded streets</h3>
+                <p>Report waterlogged roads and locations affected by flooding.</p>
+                <a href="#report">Report this issue <span>→</span></a>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="how-section" id="how-it-works">
+    <div class="how-intro">
+        <span class="section-tag light-tag">SIMPLE. SMART. COMMUNITY-POWERED.</span>
+        <h2>From a photograph<br>to <span>meaningful action.</span></h2>
+        <p>Reporting an environmental problem should be easy. CleanCalabar AI makes the process simple.</p>
+    </div>
+
+    <div class="steps-grid">
+        <div class="step-card">
+            <span class="step-count">01</span>
+            <div class="step-icon">▧</div>
+            <h3>Capture</h3>
+            <p>Take a photograph of the environmental problem in your area.</p>
+        </div>
+        <div class="step-card">
+            <span class="step-count">02</span>
+            <div class="step-icon">✳</div>
+            <h3>Analyse with AI</h3>
+            <p>Our AI examines the image and suggests the problem category.</p>
+        </div>
+        <div class="step-card">
+            <span class="step-count">03</span>
+            <div class="step-icon">⌖</div>
+            <h3>Locate</h3>
+            <p>Add the location so the problem can be identified geographically.</p>
+        </div>
+        <div class="step-card">
+            <span class="step-count">04</span>
+            <div class="step-icon">✓</div>
+            <h3>Track</h3>
+            <p>Follow the report's progress through the community platform.</p>
+        </div>
+    </div>
+</section>
+
+<section class="report-cta" id="report">
+    <div class="cta-decoration"></div>
+    <div class="cta-content">
+        <span class="section-tag light-tag">BE PART OF THE CHANGE</span>
+        <h2>Your neighbourhood<br>deserves <span>better.</span></h2>
+        <p>One report can bring attention to a problem. One community can help build a cleaner city.</p>
+        <div class="final-auth-actions">
+            <a href="{{ url_for('register') }}" class="button-light">Create your free account <span>→</span></a>
+            <a href="{{ url_for('login') }}" class="final-signin">Already a member? Sign in</a>
+        </div>
+    </div>
+    <div class="cta-graphic">
+        <div class="big-leaf">✳</div>
+        <div class="circle-text">CLEANER CALABAR • SMARTER COMMUNITY • </div>
+    </div>
+</section>
+
+<section class="about-section" id="about">
+    <div class="about-icon">C<span>+</span></div>
+    <div>
+        <span class="section-tag">OUR MISSION</span>
+        <h2>Technology with a local purpose.</h2>
+        <p>CleanCalabar AI is being developed to connect residents, environmental information and artificial intelligence in one accessible platform. Our goal is to help communities identify problems, share useful information and support better environmental decision-making.</p>
+    </div>
+</section>
+
+</main>
+
+<footer class="footer">
+    <a href="/" class="brand footer-brand">
+        <span class="brand-icon">C<span>+</span></span>
+        <span>CleanCalabar<span class="brand-ai"> AI</span></span>
+    </a>
+    <p>Building a cleaner Calabar, one report at a time.</p>
+    <span class="copyright">© 2026 CleanCalabar AI. Built for Cross River State.</span>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Environmental Map | CleanCalabar AI{% endblock %}
+
+{% block content %}
+<section class="map-page">
+    <div class="map-heading">
+        <div>
+            <span class="section-tag">CALABAR ENVIRONMENTAL INTELLIGENCE</span>
+            <h1>Environmental report map</h1>
+            <p>Explore environmental reports submitted with GPS locations.</p>
+        </div>
+        <a href="{{ url_for('new_report') }}" class="button-primary">
+            Submit a report +
+        </a>
+    </div>
+
+    <div class="map-summary">
+        <div class="map-stat">
+            <small>GPS REPORTS</small>
+            <strong id="mapReportCount">0</strong>
+        </div>
+        <div class="map-stat">
+            <small>HIGH / CRITICAL</small>
+            <strong id="mapUrgentCount">0</strong>
+        </div>
+        <div class="map-stat">
+            <small>RESOLVED</small>
+            <strong id="mapResolvedCount">0</strong>
+        </div>
+    </div>
+
+    <div class="map-legend">
+        <span><i class="legend-dot low"></i> Low</span>
+        <span><i class="legend-dot medium"></i> Medium</span>
+        <span><i class="legend-dot high"></i> High</span>
+        <span><i class="legend-dot critical"></i> Critical</span>
+        <span><i class="legend-dot unassessed"></i> Unassessed</span>
+    </div>
+
+    <div id="environmentMap" aria-label="Map of environmental reports in Calabar"></div>
+    <p id="mapMessage" class="map-message">Loading GPS reports...</p>
+</section>
+
+<link rel="stylesheet"
+ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+ integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+ crossorigin="">
+
+<script
+ src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+ integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+ crossorigin=""></script>
+
+<script>
+const map = L.map("environmentMap").setView([4.9757, 8.3417], 13);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+
+const severityColors = {
+    low: "#26965a",
+    medium: "#d5a329",
+    high: "#e47727",
+    critical: "#d43b3b",
+    unassessed: "#687b70"
+};
+
+fetch("{{ url_for('reports_api') }}")
+.then(response => {
+    if (!response.ok) throw new Error("Could not load reports");
+    return response.json();
+})
+.then(reports => {
+    let urgent = 0;
+    let resolved = 0;
+    const bounds = [];
+
+    reports.forEach(report => {
+        const severity = (report.severity || "unassessed").toLowerCase();
+        const color = severityColors[severity] || severityColors.unassessed;
+
+        if (severity === "high" || severity === "critical") urgent++;
+        if (report.status === "Resolved") resolved++;
+
+        const marker = L.circleMarker(
+            [report.latitude, report.longitude],
+            {
+                radius: 9,
+                color: color,
+                fillColor: color,
+                fillOpacity: 0.85,
+                weight: 2
+            }
+        ).addTo(map);
+
+        const popup = document.createElement("div");
+        const heading = document.createElement("strong");
+        heading.textContent = report.category;
+        const location = document.createElement("p");
+        location.textContent = report.location;
+        const details = document.createElement("p");
+        details.textContent = report.reference + " · " + report.status;
+        const severityText = document.createElement("p");
+        severityText.textContent = "AI severity: " + report.severity;
+
+        const link = document.createElement("a");
+        link.href = report.url;
+        link.textContent = "View report";
+
+        popup.append(heading, location, details, severityText, link);
+        marker.bindPopup(popup);
+        bounds.push([report.latitude, report.longitude]);
+    });
+
+    document.getElementById("mapReportCount").textContent = reports.length;
+    document.getElementById("mapUrgentCount").textContent = urgent;
+    document.getElementById("mapResolvedCount").textContent = resolved;
+
+    const message = document.getElementById("mapMessage");
+    message.textContent = reports.length
+        ? "Showing " + reports.length + " reports with GPS coordinates."
+        : "No GPS-tagged reports yet. Submit a report and add your location to see it here.";
+
+    if (bounds.length) map.fitBounds(bounds, {padding: [35, 35], maxZoom: 15});
+})
+.catch(() => {
+    document.getElementById("mapMessage").textContent =
+        "Could not load reports. Please refresh the page.";
+});
+</script>
+{% endblock %}

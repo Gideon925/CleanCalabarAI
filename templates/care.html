@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}CARE Assistant | CleanCalabar AI{% endblock %}
+{% block content %}
+<section class="care-page">
+    <div class="care-heading">
+        <span class="section-tag">CITIZEN ASSISTANCE, RESPONSE & ESCALATION</span>
+        <h1>CleanCalabar AI <span>CARE</span></h1>
+        <p>Your complaint tracking and follow-up assistant. Get updates based on recorded information and reach the administration when you need help.</p>
+    </div>
+
+    <div class="care-layout">
+        <section class="care-chat content-panel">
+            <div class="care-chat-head">
+                <div class="care-avatar">CARE</div>
+                <div>
+                    <h2>Community support assistant</h2>
+                    <span>Complaint tracking · Follow-ups · Human support</span>
+                </div>
+            </div>
+
+            <div class="care-messages">
+                {% for message in conversation.messages %}
+                <div class="care-message {{ 'care-user' if message.sender == 'user' else 'care-assistant' }}">
+                    <small>{{ 'You' if message.sender == 'user' else 'CleanCalabar CARE' }}</small>
+                    <p>{{ message.content }}</p>
+                    <time>{{ message.created_at.strftime('%d %b, %H:%M') }}</time>
+                </div>
+                {% endfor %}
+            </div>
+
+            <form class="care-compose" method="POST" action="{{ url_for('care_message') }}">
+                <input type="hidden" name="conversation_id" value="{{ conversation.id }}">
+                <label for="care-message">Your message</label>
+                <textarea id="care-message" name="message" maxlength="2000" rows="3" required placeholder="Enter your complaint reference or tell CARE how it can help..."></textarea>
+                <button class="button-primary" type="submit">Send message <span>→</span></button>
+            </form>
+        </section>
+
+        <aside class="care-sidebar">
+            <div class="content-panel">
+                <span class="section-tag">HOW TO TRACK</span>
+                <h3>Have a complaint reference?</h3>
+                <p>Enter the reference shown on your complaint details page. Example:</p>
+                <strong class="care-reference">CCA-8F29K7AB</strong>
+                <p>CARE checks your account and shows the recorded status and latest progress.</p>
+            </div>
+
+            <div class="content-panel">
+                <span class="section-tag">YOUR FOLLOW-UPS</span>
+                <h3>Follow-up history</h3>
+                {% if followup_items %}
+                    {% for item, report in followup_items %}
+                    <div class="care-followup">
+                        <strong>{{ report.reference if report else 'Complaint' }}</strong>
+                        <span class="status">{{ item.status }}</span>
+                        <p>{{ item.message }}</p>
+                        {% if item.admin_response %}
+                        <div class="care-admin-reply">
+                            <strong>Administrator response</strong>
+                            <p>{{ item.admin_response }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p>You have not submitted any follow-up requests yet.</p>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</section>
+
+<style>
+.care-page{max-width:1200px;margin:48px auto 80px;padding:0 22px}
+.care-heading{max-width:760px;margin-bottom:28px}
+.care-heading h1{font:800 clamp(30px,5vw,46px) Manrope;margin:10px 0;color:#163e30}
+.care-heading h1 span{color:#82a94b}
+.care-heading>p{color:#647267;line-height:1.7}
+.care-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);gap:22px;align-items:start}
+.care-chat,.care-sidebar .content-panel{background:white;border:1px solid #e4eae3;border-radius:18px;padding:22px;box-shadow:0 12px 36px #183c210a}
+.care-chat-head{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid #e8eee7}
+.care-avatar{background:#163e30;color:#d8ef9d;border-radius:14px;padding:13px;font-weight:800;font-size:12px}
+.care-chat-head h2{font-size:17px;margin:0 0 5px}
+.care-chat-head span{font-size:12px;color:#778278}
+.care-messages{display:flex;flex-direction:column;gap:14px;padding:22px 0;max-height:520px;overflow-y:auto}
+.care-message{max-width:88%;padding:14px 16px;border-radius:14px;white-space:normal}
+.care-message p,.care-followup p{white-space:pre-line;line-height:1.6;margin:7px 0}
+.care-message small,.care-message time{display:block;font-size:11px;color:#6c796e}
+.care-assistant{background:#f0f5ed;align-self:flex-start}
+.care-user{background:#e5f0e5;align-self:flex-end}
+.care-compose label{display:block;font-weight:700;font-size:13px;margin-bottom:8px}
+.care-compose textarea{width:100%;resize:vertical;border:1px solid #dce5da;border-radius:12px;padding:13px;font:inherit}
+.care-compose button{margin-top:12px}
+.care-sidebar{display:grid;gap:18px}
+.care-sidebar h3{margin:10px 0}
+.care-sidebar p{color:#68766b;line-height:1.6;font-size:14px}
+.care-reference{display:inline-block;background:#eff5e9;color:#214b36;padding:10px 13px;border-radius:9px;letter-spacing:1px}
+.care-followup{padding:13px 0;border-top:1px solid #e8eee7}
+.care-followup .status{display:inline-block;margin-left:8px;font-size:11px}
+.care-admin-reply{background:#eff5e9;padding:10px;border-radius:10px}
+@media(max-width:800px){.care-layout{grid-template-columns:1fr}.care-page{margin-top:30px;padding:0 15px}}
+</style>
+{% endblock %}

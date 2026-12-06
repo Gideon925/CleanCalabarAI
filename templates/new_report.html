@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Report an Issue | CleanCalabar AI{% endblock %}
+{% block content %}
+<section class="form-page">
+<div class="form-page-heading"><span class="section-tag">COMMUNITY REPORTING</span><h1>Report an environmental issue.</h1><p>Share what you've seen. Add a photograph and location to help others understand the problem.</p></div>
+<form class="report-form" method="POST" enctype="multipart/form-data">
+<div class="form-section-title"><span>01</span><div><h3>Identify the problem</h3><p>Choose the issue that best describes what you observed.</p></div></div>
+<label>Problem category</label>
+<select name="category" required>
+<option value="">Select a category</option>
+{% for key, value in CATEGORIES.items() %}<option value="{{ key }}">{{ value }}</option>{% endfor %}
+</select>
+<label>Describe what happened</label>
+<textarea name="description" rows="4" minlength="10" maxlength="2000" required placeholder="Describe the environmental issue, its size and any details that may help..."></textarea>
+<div class="form-section-title second-title"><span>02</span><div><h3>Where did it happen?</h3><p>Provide a recognisable location in Calabar.</p></div></div>
+<label>Location or street address</label>
+<input name="location" maxlength="200" required placeholder="e.g. Watt Market, Calabar South">
+
+<div class="gps-box">
+    <button type="button" class="button-secondary" id="getLocation">
+        Use my current GPS location
+    </button>
+    <p id="gpsMessage">GPS is optional. You can still submit your written location.</p>
+    <input type="hidden" name="latitude" id="latitude">
+    <input type="hidden" name="longitude" id="longitude">
+</div>
+<div class="form-section-title second-title"><span>03</span><div><h3>Add photographic evidence</h3><p>Upload a clear photograph of the issue.</p></div></div>
+<label class="upload-box" for="photo">
+<span class="upload-icon">↑</span><strong>Choose a photograph</strong><small>JPG, PNG or WEBP · Maximum 10 MB</small>
+<input id="photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+<span id="fileName" class="file-name">No file selected</span>
+</label>
+<div class="privacy-note">Your report will be associated with your account. Please avoid including people's faces or private information in photographs.</div>
+<button type="submit" class="button-primary full-button">Submit environmental report <span>→</span></button>
+</form>
+</section>
+<script>
+const photoInput = document.getElementById("photo");
+if (photoInput) photoInput.addEventListener("change", () => {
+  document.getElementById("fileName").textContent =
+    photoInput.files.length ? photoInput.files[0].name : "No file selected";
+});
+
+document.getElementById("getLocation").addEventListener("click", () => {
+    const message = document.getElementById("gpsMessage");
+
+    if (!navigator.geolocation) {
+        message.textContent = "GPS is not supported by this browser.";
+        return;
+    }
+
+    message.textContent = "Requesting your location permission...";
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            document.getElementById("latitude").value = position.coords.latitude;
+            document.getElementById("longitude").value = position.coords.longitude;
+            message.textContent = "GPS location captured successfully.";
+        },
+        error => {
+            message.textContent = error.code === 1
+                ? "Location permission was denied. You can enter the address manually."
+                : "Could not get your location. Please enter the address manually.";
+        },
+        {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000}
+    );
+});
+</script>
+{% endblock %}

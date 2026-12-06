@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Login' }} | CleanCalabar AI{% endblock %}
+{% block content %}
+<section class="auth-layout">
+<div class="auth-aside">
+<span class="section-tag light-tag">A CLEANER CITY STARTS HERE</span>
+<h1>{{ 'Join the movement.' if mode == 'register' else 'Welcome back.' }}</h1>
+<p>Connect with your community, report environmental problems and help make Calabar cleaner and safer.</p>
+<div class="auth-points"><span>✳ AI-assisted environmental insights</span><span>⌖ Location-based community reports</span><span>✓ Track the progress of your reports</span></div>
+</div>
+<div class="form-card">
+<span class="section-tag">{{ 'GET STARTED' if mode == 'register' else 'YOUR COMMUNITY ACCOUNT' }}</span>
+<h2>{{ 'Create your account' if mode == 'register' else 'Sign in to CleanCalabar' }}</h2>
+<p class="form-subtitle">{{ 'It takes just a minute to join.' if mode == 'register' else 'Continue making a difference in your community.' }}</p>
+<form method="POST">
+{% if mode == 'register' %}
+<label>Full name</label><input name="full_name" required maxlength="120" autocomplete="name" placeholder="Your full name">
+{% endif %}
+<label>Email address</label><input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+<label>Password</label><input type="password" name="password" required minlength="8" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" placeholder="At least 8 characters">
+{% if mode == 'register' %}
+<label>Confirm password</label><input type="password" name="confirm_password" required minlength="8" autocomplete="new-password" placeholder="Enter password again">
+{% endif %}
+<button class="button-primary full-button" type="submit">{{ 'Create account' if mode == 'register' else 'Login to your account' }} <span>→</span></button>
+</form>
+<p class="auth-switch">{{ 'Already have an account?' if mode == 'register' else "Don't have an account?" }} <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ 'Login' if mode == 'register' else 'Register' }}</a></p>
+</div>
+</section>
+{% endblock %}
